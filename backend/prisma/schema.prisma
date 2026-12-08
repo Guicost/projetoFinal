@@ -1,0 +1,54 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+}
+
+model Produto {
+  id             Int            @id @default(autoincrement())
+  nome           String         @db.VarChar(100)
+  descricao      String?
+  imagem         String?
+  quantidade     Int            @default(0)
+  estoqueMinimo  Int            @default(0) @map("estoque_minimo")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  movimentacoes  Movimentacao[]
+
+  @@map("produtos")
+}
+
+model Movimentacao {
+  id          Int               @id @default(autoincrement())
+  produtoId   Int               @map("produto_id")
+  tipo        TipoMovimentacao
+  quantidade  Int
+  data        DateTime          @default(now())
+
+  produto     Produto           @relation(fields: [produtoId], references: [id])
+
+  @@map("movimentacoes")
+}
+
+
+
+
+
+
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(150)
+  senhaHash String   @map("senha_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("usuarios")
+}
